@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { checkUserId } from '../../services/api';
+import { formatIDInput, normalizeID } from '../../utils/formatters';
 
 export default function IDVerificationPage() {
   const [idNumber, setIdNumber] = useState('');
@@ -9,11 +10,12 @@ export default function IDVerificationPage() {
 
   const handleVerify = async (e) => {
     e.preventDefault();
-    if (!idNumber.trim()) return;
+    const normalizedId = normalizeID(idNumber);
+    if (!normalizedId) return;
 
     setLoading(true);
     try {
-      const response = await checkUserId(idNumber.trim());
+      const response = await checkUserId(normalizedId);
 
       if (response.registered) {
         // Guardar usuario en el estado/localStorage y redirigir a pago
@@ -21,7 +23,7 @@ export default function IDVerificationPage() {
         navigate('/payment');
       } else {
         // Redirigir a registro pasando la cédula
-        navigate('/register', { state: { idNumber: idNumber.trim() } });
+        navigate('/register', { state: { idNumber: normalizedId } });
       }
     } catch (err) {
       alert('Error al consultar la base de datos. Por favor reintente.');
@@ -66,7 +68,7 @@ export default function IDVerificationPage() {
               type="text"
               placeholder="Ej: 1-1234-5678"
               value={idNumber}
-              onChange={(e) => setIdNumber(e.target.value)}
+              onChange={(e) => setIdNumber(formatIDInput(e.target.value))}
               required
               className="w-full bg-transparent text-sm placeholder:text-slate-400 outline-none"
             />

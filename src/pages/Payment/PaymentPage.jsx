@@ -7,11 +7,15 @@ export default function PaymentPage() {
   const [currentUser, setCurrentUser] = useState(null);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [paymentOption, setPaymentOption] = useState('total');
-  const navigate = useNavigate();
+  
+  // Opción activa: 'deposit' | 'total'
+  const [paymentOption, setPaymentOption] = useState('total'); 
+  
+  // Estados editables para cada monto
+  const [depositAmount, setDepositAmount] = useState(5000);
+  const [totalAmount, setTotalAmount] = useState(10000);
 
-  const TOTAL_AMOUNT = 10000;
-  const DEPOSIT_AMOUNT = 5000;
+  const navigate = useNavigate();
 
   useEffect(() => {
     const userStr = localStorage.getItem('currentUser');
@@ -26,11 +30,31 @@ export default function PaymentPage() {
     }
   }, [navigate]);
 
+  // Obtener el monto actual según la tarjeta seleccionada
+  const getSelectedAmount = () => {
+    if (paymentOption === 'deposit') {
+      return Number(depositAmount) || 0;
+    }
+    return Number(totalAmount) || 0;
+  };
+
+  // Manejadores de cambio numérico
+  const handleDepositChange = (e) => {
+    const val = e.target.value.replace(/\D/g, '');
+    setDepositAmount(val ? parseInt(val, 10) : '');
+    setPaymentOption('deposit');
+  };
+
+  const handleTotalChange = (e) => {
+    const val = e.target.value.replace(/\D/g, '');
+    setTotalAmount(val ? parseInt(val, 10) : '');
+    setPaymentOption('total');
+  };
+
   const handleSuccess = async (paymentResult) => {
     try {
-      const selectedAmount = paymentOption === 'deposit' ? DEPOSIT_AMOUNT : TOTAL_AMOUNT;
+      const selectedAmount = getSelectedAmount();
 
-      // Registrar la transacción en Supabase
       await recordPayment({
         userId: currentUser.id || currentUser.id_number,
         amount: selectedAmount,
@@ -49,7 +73,7 @@ export default function PaymentPage() {
 
   const clientName = currentUser.full_name || currentUser.fullName || currentUser.nombre || 'Cliente';
   const clientId = currentUser.id_number || currentUser.idNumber || currentUser.cedula || 'N/A';
-  const selectedAmount = paymentOption === 'deposit' ? DEPOSIT_AMOUNT : TOTAL_AMOUNT;
+  const selectedAmount = getSelectedAmount();
 
   return (
     <div className="min-h-screen bg-slate-50 p-4 flex flex-col justify-between max-w-md mx-auto">
@@ -83,7 +107,7 @@ export default function PaymentPage() {
           </div>
 
           {/* Resumen del Pago */}
-          <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+          <div className="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 space-y-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">Detalles de la Reserva</h3>
             <div className="flex justify-between text-sm py-1 border-b border-gray-50">
               <span className="text-gray-500">Cliente</span>
@@ -94,35 +118,67 @@ export default function PaymentPage() {
               <span className="font-semibold text-gray-800">{clientId}</span>
             </div>
 
+            {/* Opciones de Pago Editables */}
             <div className="pt-1">
-              <p className="text-xs font-semibold text-gray-500 mb-2">Selecciona el tipo de pago</p>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
+              <p className="text-xs font-semibold text-gray-500 mb-2">Selecciona o digita el monto a pagar</p>
+              <div className="grid grid-cols-2 gap-3">
+                
+                {/* Campo Editable 1: Abono */}
+                <div
                   onClick={() => setPaymentOption('deposit')}
-                  className={`rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${paymentOption === 'deposit' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 bg-white'}`}
+                  className={`rounded-xl border p-3 cursor-pointer transition-all ${
+                    paymentOption === 'deposit'
+                      ? 'border-orange-500 bg-orange-50/50 ring-1 ring-orange-500'
+                      : 'border-gray-200 bg-white hover:border-gray-300'
+                  }`}
                 >
-                  <p className="text-xs text-gray-500">Abono</p>
-                  <p className="font-bold text-slate-900">₡{DEPOSIT_AMOUNT.toLocaleString()}</p>
-                </button>
-                <button
-                  type="button"
+                  <p className="text-xs font-medium text-gray-500 mb-1">Abono</p>
+                  <div className="flex items-center space-x-1 font-bold text-slate-900">
+                    <span className="text-sm">₡</span>
+                    <input
+                      type="text"
+                      value={depositAmount}
+                      onChange={handleDepositChange}
+                      onFocus={() => setPaymentOption('deposit')}
+                      placeholder="0"
+                      className="w-full bg-transparent font-bold text-slate-900 focus:outline-none text-base"
+                    />
+                  </div>
+                </div>
+
+                {/* Campo Editable 2: Pago Total */}
+                <div
                   onClick={() => setPaymentOption('total')}
-                  className={`rounded-lg border px-3 py-2 text-left transition-colors cursor-pointer ${paymentOption === 'total' ? 'border-orange-500 bg-orange-50' : 'border-gray-200 bg-white'}`}
+                  className={`rounded-xl border p-3 cursor-pointer transition-all ${
+                    paymentOption === 'total'
+                      ? 'border-orange-500 bg-orange-50/50 ring-1 ring-orange-500'
+                      : 'border-gray-200 bg-white hover:border-gray-300'
+                  }`}
                 >
-                  <p className="text-xs text-gray-500">Pago total</p>
-                  <p className="font-bold text-slate-900">₡{TOTAL_AMOUNT.toLocaleString()}</p>
-                </button>
+                  <p className="text-xs font-medium text-gray-500 mb-1">Pago total</p>
+                  <div className="flex items-center space-x-1 font-bold text-slate-900">
+                    <span className="text-sm">₡</span>
+                    <input
+                      type="text"
+                      value={totalAmount}
+                      onChange={handleTotalChange}
+                      onFocus={() => setPaymentOption('total')}
+                      placeholder="0"
+                      className="w-full bg-transparent font-bold text-slate-900 focus:outline-none text-base"
+                    />
+                  </div>
+                </div>
+
               </div>
             </div>
 
-            <div className="flex justify-between text-base py-1 pt-2 font-bold text-slate-900">
+            <div className="flex justify-between text-base py-1 pt-2 font-bold text-slate-900 border-t border-gray-100">
               <span>Total a Pagar</span>
-              <span className="text-orange-600">₡{selectedAmount.toLocaleString()}</span>
+              <span className="text-orange-600 text-lg">₡{selectedAmount.toLocaleString()}</span>
             </div>
           </div>
 
-          {/* Opciones de Pago Soportadas */}
+          {/* Banner Informativo */}
           <div className="bg-blue-50/60 p-4 rounded-xl border border-blue-100 flex items-start space-x-3 text-xs text-blue-900">
             <span className="material-symbols-outlined text-blue-600 text-lg">verified_user</span>
             <p>
@@ -136,7 +192,7 @@ export default function PaymentPage() {
             </div>
           )}
 
-          {/* Botón Integrado de Onvo */}
+          {/* Checkout de Onvo */}
           <OnvoCheckout
             amount={selectedAmount}
             user={currentUser}

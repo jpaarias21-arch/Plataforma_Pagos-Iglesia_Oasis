@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { registerUser } from '../../services/api';
+import { formatIDInput, normalizeID } from '../../utils/formatters';
 
 export default function RegisterPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const initialId = location.state?.idNumber || '';
+  const initialId = formatIDInput(location.state?.idNumber || '');
 
   const [formData, setFormData] = useState({
     idNumber: initialId,
@@ -21,7 +22,11 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      const res = await registerUser(formData);
+      const payload = {
+        ...formData,
+        idNumber: normalizeID(formData.idNumber),
+      };
+      const res = await registerUser(payload);
       if (res.success) {
         localStorage.setItem('currentUser', JSON.stringify(res.user));
         navigate('/payment');
@@ -63,7 +68,7 @@ export default function RegisterPage() {
               label="Numero de Cedula"
               icon="badge"
               value={formData.idNumber}
-              onChange={(value) => setFormData({ ...formData, idNumber: value })}
+              onChange={(value) => setFormData({ ...formData, idNumber: formatIDInput(value) })}
               required
               placeholder="Ej: 1-1234-5678"
             />

@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-background text-on-background;
+    margin: 0;
+    font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  }
+}
+
+@layer components {
+  .font-body-md {
+    @apply text-body-md;
+  }
+
+  .font-label-md {
+    @apply text-label-md font-medium;
+  }
+
+  .font-headline-md {
+    @apply text-headline-md font-semibold;
+  }
+
+  .font-headline-lg {
+    @apply text-headline-lg font-semibold;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Estilos de apoyo para tarjetas y Bento Grid */
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 480px) {
+  .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .bento-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.card-large {
+  grid-column: span 2 / span 2;
+}
+
+@media (max-width: 479px) {
+  .card-large {
+    grid-column: span 1 / span 1;
+  }
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

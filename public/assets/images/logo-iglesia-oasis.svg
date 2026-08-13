@@ -1,0 +1,20 @@
+<svg width="900" height="260" viewBox="0 0 900 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">Iglesia Oasis Nicoya</title>
+  <desc id="desc">Logo institucional con isotipo circular y texto UNA CASA PARA TODOS.</desc>
+  <rect width="900" height="260" rx="18" fill="transparent"/>
+  <rect x="6" y="6" width="888" height="248" rx="20" fill="#5E151A"/>
+  <circle cx="115" cy="130" r="92" fill="#F8F8F8"/>
+  <circle cx="115" cy="130" r="84" fill="none" stroke="#4F7F4B" stroke-width="6"/>
+  <g transform="translate(115 130) scale(-1 1)">
+    <ellipse cx="16" cy="10" rx="34" ry="50" fill="none" stroke="#4EA86D" stroke-width="4" transform="rotate(-18)"/>
+    <ellipse cx="38" cy="-4" rx="20" ry="34" fill="none" stroke="#8ACB86" stroke-width="3" transform="rotate(18)"/>
+    <rect x="-55" y="-10" width="80" height="20" fill="#B01E24" transform="rotate(-20)"/>
+    <rect x="-23" y="-52" width="20" height="80" fill="#B01E24" transform="rotate(-20)"/>
+    <rect x="-53" y="-8" width="76" height="16" fill="#C62D2D" transform="rotate(-20)" opacity="0.95"/>
+  </g>
+  <g fill="#FFFFFF" font-family="Georgia, 'Times New Roman', serif">
+    <text x="245" y="112" font-size="76" font-weight="700">Iglesia Oasis</text>
+    <text x="245" y="188" font-size="76" font-weight="700">Nicoya</text>
+  </g>
+  <text x="247" y="236" fill="#FFFFFF" font-family="Poppins, Arial, sans-serif" font-size="49" letter-spacing="6" font-weight="600">UNA CASA PARA TODOS</text>
+</svg>
